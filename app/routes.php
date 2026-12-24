@@ -97,6 +97,10 @@ return static function (Router $router): void {
     foreach (['about', 'contact', 'faq', 'reservation', 'confirmation'] as $old) {
         $router->get('/' . $old . '/index.php', static fn (Request $r): Response => old_url_redirect($r, '/' . $old));
     }
+    // Old WordPress addresses one level down (/product/<name>, /book-now/<step>), as the live .htaccess did.
+    foreach (['book-now' => '/reservation', 'date-reservation' => '/reservation', 'product' => '/', 'testimonial' => '/'] as $old => $to) {
+        $router->get('/' . $old . '/{rest}', static fn (Request $r): Response => Response::redirect($to, 301));
+    }
     $router->get('/assets/images/vehicles/{file}', static fn (Request $r, array $p): Response => Response::redirect(
         upload('vehicles/700/' . preg_replace('/\.jpg$/', '.avif', $p['file'])),
         301
