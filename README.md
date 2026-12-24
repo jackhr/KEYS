@@ -114,9 +114,14 @@ A direct push to `main` is never deployed. Log: `storage/logs/deploy.log`. Deplo
    - `php app/bin/check-schema.php`: compares the database with `0001_baseline.sql` (written from SUNR's, which
      runs the same booking engine) and changes nothing. Carry on only if it ends with "The database matches the
      baseline".
+   - `php app/bin/retire-laravel-admin.php` (`--dry-run` first): the old Laravel admin
+     (admin.keyscarrentalantigua.com) kept its accounts in a table called `admin_users`, the same name the new
+     admin uses, so `migrate.php` would fail on it. This renames it (and `admin_api_tokens`) to
+     `laravel_admin_users` / `laravel_admin_api_tokens`; nothing is deleted. From then on the old admin stops
+     working, and its logins do not carry over. Safe to run again: it does nothing once the new table is there.
    - `php core/bin/migrate.php --mark-applied=site/0001_baseline.sql` first (the tables already exist and the
      file would fail on them), then `php core/bin/migrate.php` (runs `0002_vehicles_image.sql`, which points each
-     vehicle at its photo, plus core's admin tables).
+     vehicle at its photo, `0003_home_page_lineup.sql`, plus core's admin tables).
    - `php app/bin/import-vehicle-photos.php`: puts the vehicle photos in `public/uploads/vehicles/` (`700/` for
      the site, `original/`) and checks every vehicle has one. It downloads them from GitHub, from the last commit
      that still had the old `assets/` folder (the old repo kept them in Git LFS, so a clone only has placeholders;
